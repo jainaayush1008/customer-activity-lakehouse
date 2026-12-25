@@ -1,0 +1,46 @@
+name: sms_lakehouse
+version: "1.0.0"
+config-version: 2
+profile: sms_lakehouse
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  incremental_lookback_days: 3 # re-process recent days to catch late-arriving delivery events
+
+models:
+  sms_lakehouse:
+    +file_format: delta
+    staging:
+      +schema: silver # custom schema used verbatim, see macros/generate_schema_name.sql
+      +materialized: view
+      +tags: ["staging"]
+    intermediate:
+      +schema: silver
+      +materialized: view
+      +tags: ["intermediate"]
+    marts:
+      +schema: gold
+      +materialized: table
+      +tags: ["marts"]
+
+seeds:
+  sms_lakehouse:
+    +schema: silver
+    country_pricing:
+      +column_types:
+        list_price_per_segment_usd: "decimal(10,5)"
+
+snapshots:
+  sms_lakehouse:
+    +tags: ["snapshots"]
+
+data_tests:
+  +store_failures: false

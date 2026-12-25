@@ -1,0 +1,107 @@
+version: 2
+models:
+- name: fct_sms_messages
+  description: 'Message-level fact (incremental merge). One row per message with its final delivery outcome, latency and billed amount. Re-processes a lookback window to absorb late delivery events.
+
+    '
+  columns:
+  - name: message_id
+    data_tests:
+    - unique
+    - not_null
+  - name: account_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_accounts')
+          field: account_id
+  - name: final_status
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - queued
+          - sent
+          - delivered
+          - undelivered
+          - failed
+  - name: segments
+    data_tests:
+    - dbt_utils.accepted_range:
+        arguments:
+          min_value: 1
+          max_value: 10
+  - name: billed_amount_usd
+    data_tests:
+    - dbt_utils.accepted_range:
+        arguments:
+          min_value: 0
+  - name: delivery_latency_seconds
+    data_tests:
+    - dbt_utils.accepted_range:
+        config:
+          severity: warn
+        arguments:
+          min_value: 0
+- name: dim_accounts
+  description: Current-state account dimension (from SCD2 snapshot snap_accounts).
+  columns:
+  - name: account_id
+    data_tests:
+    - unique
+    - not_null
+- name: dim_campaigns
+  columns:
+  - name: campaign_id
+    data_tests:
+    - unique
+    - not_null
+- name: fct_daily_account_summary
+  description: Account x day usage and billing summary.
+  data_tests:
+  - dbt_utils.unique_combination_of_columns:
+      arguments:
+        combination_of_columns:
+        - activity_date
+        - account_id
+  columns:
+  - name: delivery_rate
+    data_tests:
+    - dbt_utils.accepted_range:
+        arguments:
+          min_value: 0
+          max_value: 1
+- name: mart_campaign_performance
+  columns:
+  - name: campaign_id
+    data_tests:
+    - unique
+    - not_null
+- name: mart_carrier_performance
+  data_tests:
+  - dbt_utils.unique_combination_of_columns:
+      arguments:
+        combination_of_columns:
+        - destination_country
+        - carrier
+- name: mart_failure_analysis
+  data_tests:
+  - dbt_utils.unique_combination_of_columns:
+      arguments:
+        combination_of_columns:
+        - activity_date
+        - error_code
+        - carrier
+exposures:
+- name: sms_delivery_dashboard
+  type: dashboard
+  maturity: medium
+  description: Databricks AI/BI dashboard for delivery rate, carrier health and billing.
+  owner:
+    name: Data Engineering
+    email: data-eng@example.com
+  depends_on:
+  - ref('fct_daily_account_summary')
+  - ref('mart_carrier_performance')
+  - ref('mart_failure_analysis')

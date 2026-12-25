@@ -1,0 +1,19 @@
+version: 2
+models:
+- name: int_sms__message_delivery
+  description: One row per message summarising its delivery lifecycle.
+  columns:
+  - name: message_id
+    data_tests:
+    - unique
+    - not_null
+  - name: final_status
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - queued
+          - sent
+          - delivered
+          - undelivered
+          - failed

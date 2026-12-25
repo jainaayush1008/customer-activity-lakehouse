@@ -1,0 +1,31 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -r requirements.txt
+      - name: Generator unit tests
+        run: pytest -q tests
+      - name: dbt parse (no warehouse needed)
+        working-directory: dbt_project
+        env:
+          DATABRICKS_HOST: dummy.cloud.databricks.com
+          DATABRICKS_HTTP_PATH: /sql/1.0/warehouses/dummy
+          DATABRICKS_TOKEN: dummy
+        run: dbt deps --profiles-dir . && dbt parse --profiles-dir .
+      - uses: databricks/setup-cli@main
+      - name: Validate bundle
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: databricks bundle validate -t dev --var="warehouse_id=${{ vars.WAREHOUSE_ID }}"
+      # Slim CI idea (needs prod manifest artifact):
+      #   dbt build --select state:modified+ --defer --state prod-manifest/

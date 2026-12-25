@@ -1,0 +1,44 @@
+# Databricks Asset Bundle: deploys notebooks + dbt project + the orchestrating Job.
+#   databricks bundle validate -t dev
+#   databricks bundle deploy   -t dev
+#   databricks bundle run sms_daily_pipeline -t dev
+bundle:
+  name: sms_lakehouse
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for this environment (one catalog per env)
+    default: sms_dev
+  warehouse_id:
+    description: SQL warehouse ID used by the dbt task (Compute -> SQL Warehouses -> Connection details)
+
+sync:
+  exclude:
+    - .venv
+    - "**/target"
+    - "**/dbt_packages"
+    - "**/logs"
+    - data
+
+targets:
+  dev:
+    mode: development # prefixes resources with [dev <user>], pauses schedules
+    default: true
+    variables:
+      catalog: sms_dev
+    # host is taken from your Databricks CLI profile / DATABRICKS_HOST
+
+  prod:
+    mode: production
+    variables:
+      catalog: sms_prod
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    resources:
+      jobs:
+        sms_daily_pipeline:
+          schedule:
+            pause_status: UNPAUSED

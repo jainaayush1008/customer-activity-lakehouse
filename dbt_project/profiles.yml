@@ -1,0 +1,26 @@
+# Used for LOCAL dev / CI. In the Databricks Job, the dbt task auto-generates its own profile
+# (warehouse, catalog and schema come from the job definition), so no secrets live in the repo.
+#
+#   export DATABRICKS_HOST=adb-123.4.azuredatabricks.net     # no https://
+#   export DATABRICKS_HTTP_PATH=/sql/1.0/warehouses/<id>
+#   export DATABRICKS_TOKEN=<personal access token>
+#   cd dbt_project && dbt debug --profiles-dir .
+sms_lakehouse:
+  target: dev
+  outputs:
+    dev:
+      type: databricks
+      catalog: "{{ env_var('DBT_CATALOG', 'sms_dev') }}"
+      schema: silver # default schema; models override with +schema
+      host: "{{ env_var('DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      threads: 4
+    prod:
+      type: databricks
+      catalog: "{{ env_var('DBT_CATALOG', 'sms_prod') }}"
+      schema: silver
+      host: "{{ env_var('DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      threads: 8

@@ -1,0 +1,7 @@
+error_code,description,category,is_retryable
+F100,Invalid destination number,customer_data,false
+F101,Blocked by account policy,account_policy,false
+U200,Handset unreachable / switched off,handset,true
+U201,Rejected by carrier,carrier,true
+U202,Filtered as spam,content_filtering,false
+U203,Handset memory full,handset,true

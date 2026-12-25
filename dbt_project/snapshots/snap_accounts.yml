@@ -1,0 +1,11 @@
+# SCD Type 2 history of account attributes (plan upgrades, suspensions).
+# A snapshot only records what it sees when it runs -> run `dbt snapshot` (or `dbt build`) daily.
+# Requires dbt-core >= 1.9 (YAML snapshots).
+snapshots:
+  - name: snap_accounts
+    relation: ref('stg_sms__accounts')
+    config:
+      schema: silver
+      unique_key: account_id
+      strategy: check
+      check_cols: [account_name, plan, status]

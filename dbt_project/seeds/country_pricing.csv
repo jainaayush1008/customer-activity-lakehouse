@@ -1,0 +1,11 @@
+country_code,country_name,region,list_price_per_segment_usd
+US,United States,AMER,0.0079
+CA,Canada,AMER,0.0085
+MX,Mexico,AMER,0.0570
+BR,Brazil,AMER,0.0310
+GB,United Kingdom,EMEA,0.0420
+DE,Germany,EMEA,0.0830
+AE,United Arab Emirates,EMEA,0.0390
+IN,India,APAC,0.0035
+AU,Australia,APAC,0.0510
+SG,Singapore,APAC,0.0360

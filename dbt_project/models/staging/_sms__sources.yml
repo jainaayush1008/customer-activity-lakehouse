@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: sms
+    description: Raw SMS platform data ingested by Auto Loader (all columns STRING). Catalog = target catalog.
+    schema: bronze
+    loaded_at_field: _ingested_at
+    tables:
+      - name: raw_sms_messages
+        description: One row per submitted message; may contain duplicate deliveries.
+        freshness:
+          warn_after: {count: 36, period: hour}
+          error_after: {count: 7, period: day}
+      - name: raw_sms_delivery_events
+        description: Message lifecycle events (queued/sent/delivered/undelivered/failed).
+        freshness:
+          warn_after: {count: 36, period: hour}
+          error_after: {count: 7, period: day}
+      - name: raw_sms_accounts
+        description: Daily full snapshot of customer accounts.
+      - name: raw_sms_campaigns
+        description: Daily full snapshot of campaigns.
